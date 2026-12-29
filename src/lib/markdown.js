@@ -23,8 +23,10 @@ export function resolveRepoPath(fromFile, relative) {
  * at the pinned commit on GitHub (the repository stays the source of truth), relative images
  * point at the raw file at that commit, and anything outside a small allowlist is removed.
  */
-export async function renderMarkdown(markdown, { repo, sha, file, dropFirstHeading = false }) {
-  const source = dropFirstHeading ? markdown.replace(/^#\s+.*\n+/, '') : markdown;
+export async function renderMarkdown(markdown, { repo, sha, file, dropFirstHeading = false, anchorPrefix = '' }) {
+  const body = dropFirstHeading ? markdown.replace(/^#\s+.*\n+/, '') : markdown;
+  // Status badges are images fetched from another site, which this site does not do.
+  const source = body.replace(/^\[!\[[^\]]*\]\([^)]*badge\.svg\)\]\([^)]*\)\r?\n/gm, '');
   const html = await marked.parse(source, { gfm: true });
 
   return sanitizeHtml(html, {
@@ -41,8 +43,9 @@ export async function renderMarkdown(markdown, { repo, sha, file, dropFirstHeadi
     transformTags: {
       a: (tagName, attribs) => {
         const href = attribs.href ?? '';
+        // A link to a section of the same file has to follow the ids the page gives its headings.
         const resolved = isAbsoluteOrAnchor(href)
-          ? href
+          ? href.startsWith('#') ? `#${anchorPrefix}${href.slice(1)}` : href
           : `https://github.com/${ORG}/${repo}/blob/${sha}/${resolveRepoPath(file, href)}`;
         return { tagName, attribs: { ...attribs, href: resolved, rel: 'noopener noreferrer' } };
       },

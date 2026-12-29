@@ -21,7 +21,7 @@ const blob = (path: string) => `${repoUrl}/blob/${sha}/${path}`;
 
 const readme = await readSynced(project.repo, 'README.md');
 const readmeRendered = withHeadingIds(
-  await renderMarkdown(readme, { repo: project.repo, sha, file: 'README.md', dropFirstHeading: true }),
+  await renderMarkdown(readme, { repo: project.repo, sha, file: 'README.md', dropFirstHeading: true, anchorPrefix: 'readme-' }),
   { levels: [2], prefix: 'readme-' },
 );
 
@@ -47,7 +47,7 @@ const contents = [
   <PageHeader title={project.name} crumbs={[{ label: project.name }]}>
     <p class="status-line">
       <span class="badge status" title={STATUS_CRITERIA[project.status]}>{project.status}</span>
-      <span class="small">reviewed {STATUS_REVIEWED}</span>
+      <span class="small">reviewed {project.reviewed ?? STATUS_REVIEWED}</span>
     </p>
     <p class="lede">{project.tagline}</p>
     <p class="summary">{project.summary}</p>

@@ -10,7 +10,7 @@ import { loadManifest, readSyncedJson, shortSha } from '../../lib/synced.js';
 const REPO = 'upgrade-preflight';
 const sha = (await loadManifest()).repos[REPO].sha;
 
-const names = ['27-to-28', '28-to-29'];
+const names = ['27-to-28', '28-to-29', '29-to-30'];
 const samples = [];
 for (const name of names) {
   const report = await readSyncedJson(REPO, `docs/samples/${name}.report.json`);
@@ -96,6 +96,7 @@ const data = JSON.stringify(samples).replace(/</g, '\\u003c');
     </li>
     <li>The contracts are four tiny examples, and the figures are simulation estimates, not on-ledger costs. Don't extrapolate them.</li>
     <li>The cause of the instruction changes has not been traced to a specific protocol change.</li>
+    <li>On the 29 to 30 comparison every resource figure is identical for these four contracts.</li>
     <li>
       On the 28 to 29 comparison, a threshold of 1 flags all five scenarios and a threshold of 2 flags none, because
       every instruction change is between 1.4% and 1.8%. The verdict depends on the threshold you choose.

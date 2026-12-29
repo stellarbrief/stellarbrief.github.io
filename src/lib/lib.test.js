@@ -114,3 +114,14 @@ describe('drill helpers', () => {
     assert.equal(quorumRequired(4, 75), 3);
   });
 });
+
+it('section links follow the page heading ids, and badge images are left out', async () => {
+  const html = await renderMarkdown('[![CI](https://x.test/badge.svg)](https://x.test/ci)\n\n[Limits](#limitations)\n', {
+    repo: 'r',
+    sha: 's',
+    file: 'README.md',
+    anchorPrefix: 'readme-',
+  });
+  assert.match(html, /href="#readme-limitations"/);
+  assert.doesNotMatch(html, /<img/);
+});
