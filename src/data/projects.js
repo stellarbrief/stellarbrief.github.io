@@ -22,13 +22,13 @@ export const projects = [
     unit: ['recorded comparison', 'recorded comparisons'],
     tagline: 'Will my app and my Soroban contracts still work after a protocol upgrade?',
     summary:
-      'Upgrades a real local Stellar network while it is running and runs your own check before and after, or makes the same contract calls on two protocol versions and compares behavior and cost. It states what it did not test.',
+      'Upgrades a real local Stellar network while it is running and runs your own check before and after, or makes the same contract calls on two protocol versions and compares behavior and cost, including, where you ask, who had to sign. It states what it did not test.',
     audience: 'App and Soroban contract developers',
     needsDocker: true,
     status: 'Experimental',
     reviewed: '2026-12-29',
     statusWhy:
-      'Before version 1.0. The two-network comparison has real results (see the playground) but is not yet part of automated CI, the GitHub Action has not been used from another repository, and the cause of the 27 to 28 cost change is untraced.',
+      'Before version 1.0. The two-network comparison has real results (see the playground) but is not yet part of automated CI, the GitHub Action has been used from one other repository, which belongs to this project, and the cause of the 27 to 28 cost change is untraced.',
     playground: '/playground/preflight/',
   },
   {
