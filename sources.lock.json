@@ -3,7 +3,7 @@
   "_comment": "Each repository is pinned to one commit. The site shows exactly what those commits contain. Bump a sha deliberately, run `npm run sync`, and review the diff of the rendered pages.",
   "repos": {
     "upgrade-preflight": {
-      "sha": "9d2f61500d16d886f087b7a8603f073b2ff1194e",
+      "sha": "614d1deb9916bdf75a06f17d55b8a2a5a3f5edcb",
       "files": [
         "README.md",
         "CHANGELOG.md",
