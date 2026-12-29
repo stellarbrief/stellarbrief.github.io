@@ -22,12 +22,13 @@ export const projects = [
     unit: ['recorded comparison', 'recorded comparisons'],
     tagline: 'Will my Soroban contracts behave or cost differently after a protocol upgrade?',
     summary:
-      'Runs your contract scenarios on two real local Stellar networks at different protocol versions and diffs the results. It reports behavior changes, breakage and cost changes, and states what it did not test.',
+      'Runs your contract scenarios on two real local Stellar networks at different protocol versions and diffs the results, or upgrades one running network and runs your own check before and after. It states what it did not test.',
     audience: 'Soroban contract developers',
     needsDocker: true,
     status: 'Experimental',
+    reviewed: '2026-12-29',
     statusWhy:
-      'Version 0.1.0. The two-network comparison has real results (see the playground) but is not yet part of automated CI, the Action wrapper has not been verified end to end, and the cause of the cost changes is untraced.',
+      'Before version 1.0. The two-network comparison has real results (see the playground) but is not yet part of automated CI, the GitHub Action has not been used from another repository, and the cause of the 27 to 28 cost change is untraced.',
     playground: '/playground/preflight/',
   },
   {
