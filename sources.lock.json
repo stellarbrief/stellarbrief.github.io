@@ -3,7 +3,7 @@
   "_comment": "Each repository is pinned to one commit. The site shows exactly what those commits contain. Bump a sha deliberately, run `npm run sync`, and review the diff of the rendered pages.",
   "repos": {
     "upgrade-preflight": {
-      "sha": "184edba16bb617a7592c345b5082a3c390e2ba88",
+      "sha": "f913a719a34183a687e2fe32f1ab846422b73984",
       "files": [
         "README.md",
         "CHANGELOG.md",
@@ -19,6 +19,12 @@
         "docs/REHEARSE.md",
         "docs/samples/29-to-30.report.json",
         "docs/samples/29-to-30.provenance.json",
+        "docs/samples/rehearsal-29-to-30.report.json",
+        "docs/samples/rehearsal-29-to-30.provenance.json",
+        "docs/samples/parabola-29-to-30.provenance.json",
+        "docs/samples/parabola-broken-29-to-30.report.json",
+        "docs/samples/parabola-broken-with-new-sdk-29-to-30.report.json",
+        "docs/samples/parabola-fixed-29-to-30.report.json",
         "src/diff/engine.ts",
         "src/diff/types.ts"
       ],
