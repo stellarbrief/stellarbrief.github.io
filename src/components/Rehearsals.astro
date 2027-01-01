@@ -1,0 +1,161 @@
+---
+// Recorded `rehearse` runs, shown as the tool saved them: what the check printed before the
+// upgrade, what it printed after, and the verdict. Everything is rendered at build time, so the
+// first run is readable without JavaScript; the script only switches between runs.
+import Provenance from './Provenance.astro';
+import { fromSampleProvenance } from '../lib/provenance.js';
+import { readSyncedJson } from '../lib/synced.js';
+
+const REPO = 'upgrade-preflight';
+
+const runs = [
+  {
+    id: 'parabola-broken',
+    label: "Parabola's indexer, before its fix",
+    about: "Another project's indexer, with Stellar SDK 16.2.0, the version that stopped working on protocol 30.",
+    report: 'parabola-broken-29-to-30',
+    provenance: 'parabola-29-to-30',
+  },
+  {
+    id: 'parabola-new-sdk',
+    label: 'The same indexer, only the SDK replaced',
+    about: 'The same commit with Stellar SDK 17.4.0 and nothing else changed.',
+    report: 'parabola-broken-with-new-sdk-29-to-30',
+    provenance: 'parabola-29-to-30',
+  },
+  {
+    id: 'parabola-fixed',
+    label: "Parabola's indexer, fixed",
+    about: 'The commit in which its maintainers fixed it.',
+    report: 'parabola-fixed-29-to-30',
+    provenance: 'parabola-29-to-30',
+  },
+  {
+    id: 'bundled',
+    label: 'The bundled example, with an old SDK',
+    about:
+      'A contract call and a ledger read, with Stellar SDK 17.2.1. The contract kept its data, and the app still broke.',
+    report: 'rehearsal-29-to-30',
+    provenance: 'rehearsal-29-to-30',
+  },
+];
+
+const loaded = await Promise.all(
+  runs.map(async (run) => ({
+    ...run,
+    data: await readSyncedJson(REPO, `docs/samples/${run.report}.report.json`),
+    record: fromSampleProvenance(
+      await readSyncedJson(REPO, `docs/samples/${run.provenance}.provenance.json`),
+      `preflight rehearsal ${run.id}`
+    ),
+  }))
+);
+
+function outcome(check) {
+  if (check.timedOut) return 'timed out';
+  if (check.exitCode === null) return 'killed';
+  return check.exitCode === 0 ? 'passed' : `failed, exit code ${check.exitCode}`;
+}
+---
+
+<section aria-labelledby="rehearsals">
+  <h2 id="rehearsals">An app, taken through an upgrade</h2>
+  <p>
+    <code>rehearse</code> starts one local network, runs your own check, upgrades that same network while it is
+    running, and runs the check again. Pick a recorded run.
+  </p>
+  <div class="controls">
+    <label class="rehearsal-label">
+      Recorded run
+      <select id="rehearsal-pick">
+        {loaded.map((run) => <option value={run.id}>{run.label}</option>)}
+      </select>
+    </label>
+  </div>
+
+  {
+    loaded.map((run, index) => (
+      <article class="rehearsal" data-run={run.id} hidden={index > 0}>
+        <p>{run.about}</p>
+        <p class="rehearsal-verdict">
+          <span class={`badge verdict-${run.data.verdict.toLowerCase()}`}>{run.data.verdict}</span> {run.data.reason}
+        </p>
+        <div class="rehearsal-sides">
+          {[
+            ['Before the upgrade', run.data.before],
+            ['After the upgrade', run.data.after],
+          ].map(([title, check]) => (
+            <div class={`rehearsal-side ${check.exitCode === 0 ? 'passed' : 'failed'}`}>
+              <h3>{title}</h3>
+              <p class="small">
+                Protocol {check.protocol}, ledger {check.ledger}: <strong>{outcome(check)}</strong>
+              </p>
+              <pre tabindex="0">{check.outputTail}</pre>
+            </div>
+          ))}
+        </div>
+        <p class="small">
+          The check was <code>{run.data.checkCommand}</code>
+        </p>
+        <Provenance record={run.record} where={`rehearsal ${run.id}`} />
+      </article>
+    ))
+  }
+</section>
+
+<script>
+  const pick = document.getElementById('rehearsal-pick') as HTMLSelectElement;
+  const show = () => {
+    for (const article of document.querySelectorAll<HTMLElement>('.rehearsal')) {
+      article.hidden = article.dataset.run !== pick.value;
+    }
+  };
+  pick.addEventListener('change', show);
+  // A browser can restore the choice on reload or "back".
+  show();
+</script>
+
+<style>
+  /* The run names are long: let the list shrink with a narrow screen. */
+  .rehearsal-label {
+    min-width: 0;
+    width: min(100%, 24rem);
+  }
+  .rehearsal-label select {
+    width: 100%;
+    min-width: 0;
+  }
+  .rehearsal-sides {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .rehearsal-side {
+    min-width: 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--good);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .rehearsal-side.failed {
+    border-top-color: var(--bad);
+  }
+  .rehearsal-side h3 {
+    margin-top: 0;
+  }
+  .rehearsal-side pre {
+    max-height: 14rem;
+    overflow: auto;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .verdict-passed {
+    color: var(--good);
+  }
+  .verdict-broke,
+  .verdict-error {
+    color: var(--bad);
+  }
+</style>

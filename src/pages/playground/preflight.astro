@@ -4,6 +4,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import ToolNav from '../../components/ToolNav.astro';
 import NextUp from '../../components/NextUp.astro';
 import Provenance from '../../components/Provenance.astro';
+import Rehearsals from '../../components/Rehearsals.astro';
 import { fromSampleProvenance } from '../../lib/provenance.js';
 import { loadManifest, readSyncedJson, shortSha } from '../../lib/synced.js';
 
@@ -31,22 +32,27 @@ const data = JSON.stringify(samples).replace(/</g, '\\u003c');
 
 <Base
   title="Upgrade Preflight playground"
-  description="Real recorded protocol comparisons from Upgrade Preflight, and its own diff engine re-classifying them in your browser."
+  description="Real recorded upgrade rehearsals and protocol comparisons from Upgrade Preflight, explorable in your browser."
   path="/playground/preflight/"
 >
   <PageHeader title="Upgrade Preflight" crumbs={[{ label: 'Playground', href: '/playground/' }, { label: 'Upgrade Preflight' }]}>
     <p class="lede">
-    Upgrade Preflight runs the same contract calls on two real local networks at different protocol
-    versions and compares the results. This page shows real reports from that, and lets you re-run the tool's
-    own comparison code on them.
+    Will your app and your contracts still work after a protocol upgrade? Upgrade Preflight takes your own
+    check through a live upgrade, and compares contract calls on two protocol versions. This page shows real
+    recorded runs of both.
   </p>
   </PageHeader>
   <div class="container">
     <ToolNav current="upgrade-preflight" view="playground" />
   <div class="callout warn">
-    <strong>This page does not run Docker, Stellar or any contract.</strong> The networks and contracts ran
-    earlier, in GitHub Actions. What happens in your browser is the diff engine, on the recorded results.
+    <strong>This page does not run Docker, Stellar or any contract.</strong> The networks, apps and contracts ran
+    earlier, in GitHub Actions. What happens in your browser is choosing a recorded run, and the diff engine
+    re-classifying the recorded comparisons.
   </div>
+
+  <Rehearsals />
+
+  <h2>Contract calls, compared on two versions</h2>
 
   <div class="controls">
     <label>
